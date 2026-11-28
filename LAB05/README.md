@@ -83,11 +83,17 @@ A partir da pasta `LAB05/` (com o Docker Desktop aberto):
   ```powershell
   python scripts/executar_benchmarks.py --piloto --dry-run
   ```
+- **Coleta completa (S02), com o k definido pelo `scripts/poder.py`:**
+  ```powershell
+  python scripts/executar_benchmarks.py --k 10
+  ```
 
 ### Onde ficam os resultados
 
-Por padrão, em `LAB05/dados/piloto/`:
-- `dados/piloto/piloto.csv`: CSV consolidado com 4 linhas por execução (`geral`, `home`, `rest_posts`, `sessao_upload`) e colunas `execucao_id, ordem, tratamento, php_version, mitigacao, repeticao, endpoint, rps, p50_ms, p95_ms, p99_ms, taxa_erro, mem_php_media_mb, mem_php_pico_mb, timestamp_inicio, timestamp_fim`. (`taxa_erro` é a fração de requisições com falha, de `0.0` a `1.0`.)
+- **Piloto (`--piloto`):** em `LAB05/dados/piloto/`, com o CSV `piloto.csv` (lido pelo `scripts/poder.py`).
+- **Coleta completa (`--k N` sem `--piloto`):** em `LAB05/dados/brutos/`, com o CSV `dados.csv` (lido pelo `analise_rq1_rq2.py`, pelo `graficos.py` e pelo `app.py`). As subpastas e arquivos abaixo são os mesmos nos dois modos.
+
+- `dados/piloto/piloto.csv` (ou `dados/brutos/dados.csv`): CSV consolidado com 4 linhas por execução (`geral`, `home`, `rest_posts`, `sessao_upload`) e colunas `execucao_id, ordem, tratamento, php_version, mitigacao, repeticao, endpoint, rps, p50_ms, p95_ms, p99_ms, taxa_erro, mem_php_media_mb, mem_php_pico_mb, timestamp_inicio, timestamp_fim`. (`taxa_erro` é a fração de requisições com falha, de `0.0` a `1.0`.)
 
 ## Sprint 2 — análise estatística e dashboard
 

@@ -6,8 +6,8 @@ repetição, rodando a carga k6 (30 s aquecimento + 60 s medição) e amostrando
 memória RSS do PHP-FPM durante a medição.
 
 Uso típico (a partir da pasta LAB05):
-    python scripts/executar_benchmarks.py --piloto
-    python scripts/executar_benchmarks.py --k 10 --saida dados/completo/
+    python scripts/executar_benchmarks.py --piloto     # -> dados/piloto/piloto.csv
+    python scripts/executar_benchmarks.py --k 10       # coleta completa -> dados/brutos/dados.csv
 
 Smoke test curto (1 tratamento, 1 repetição, carga curta):
     python scripts/executar_benchmarks.py --k 1 --tratamentos T1 --aquecimento 5 --medicao 10 --vus 2 --saida dados/piloto/smoke/
@@ -803,8 +803,11 @@ def construir_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--saida",
         type=Path,
-        default=Path("dados/piloto"),
-        help="Diretório de saída para CSV, brutos_k6/ e ambiente_maquina.json (padrão: dados/piloto/).",
+        default=None,
+        help=(
+            "Diretório de saída para CSV, brutos_k6/ e ambiente_maquina.json "
+            "(padrão: dados/piloto/ com --piloto; dados/brutos/ na coleta completa)."
+        ),
     )
     parser.add_argument(
         "--semente",
@@ -872,6 +875,17 @@ def resolver_dir_saida(caminho: Path) -> Path:
     return caminho if caminho.is_absolute() else (RAIZ_LAB05 / caminho)
 
 
+def caminhos_de_saida(piloto: bool, saida: Path | None) -> tuple[Path, Path]:
+    """Devolve (diretório de saída, CSV consolidado) conforme o modo.
+
+    - Piloto (--piloto):        dados/piloto/piloto.csv  (lido pelo scripts/poder.py)
+    - Coleta completa (--k N):  dados/brutos/dados.csv   (lido pelo analise_rq1_rq2.py, graficos.py e app.py)
+    """
+    padrao = Path("dados/piloto") if piloto else Path("dados/brutos")
+    dir_saida = resolver_dir_saida(saida if saida is not None else padrao)
+    return dir_saida, dir_saida / ("piloto.csv" if piloto else "dados.csv")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = construir_parser()
     args = parser.parse_args(argv)
@@ -886,9 +900,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("Informe --piloto (2 repetições/tratamento) ou --k N.")
 
     tratamentos = [t.strip().upper() for t in args.tratamentos.split(",") if t.strip()]
-    dir_saida = resolver_dir_saida(args.saida)
+    dir_saida, caminho_csv = caminhos_de_saida(args.piloto, args.saida)
     dir_brutos = dir_saida / "brutos_k6"
-    caminho_csv = dir_saida / "piloto.csv"
     caminho_ambiente = dir_saida / "ambiente_maquina.json"
     caminho_log = dir_saida / "execucao.log"
 
