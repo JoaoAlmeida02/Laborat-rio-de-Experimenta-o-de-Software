@@ -16,6 +16,7 @@ Saída: resultados/impacto.csv (lida pela aba "Impacto" do app.py) e um resumo n
 Uso (a partir da pasta LAB05):
     python scripts/impacto.py
 """
+import argparse
 import math
 from pathlib import Path
 
@@ -339,10 +340,17 @@ def montar(evidencias, docker, correcoes, km, tost):
 
 
 def main():
-    tabela = montar(ler(ARQ_EVIDENCIAS, texto=True), ler(ARQ_DOCKER), ler(ARQ_CORRECOES, texto=True),
-                    ler(ARQ_KM), ler(ARQ_TOST))
-    RESULTADOS.mkdir(exist_ok=True)
-    tabela.to_csv(ARQ_SAIDA, index=False, encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--entrada-rq3", type=Path, default=ARQ_CORRECOES)
+    parser.add_argument("--saida", type=Path, default=RESULTADOS)
+    args = parser.parse_args()
+    km = args.saida / ARQ_KM.name
+    tost = args.saida / ARQ_TOST.name
+    saida = args.saida / ARQ_SAIDA.name
+    tabela = montar(ler(ARQ_EVIDENCIAS, texto=True), ler(ARQ_DOCKER), ler(args.entrada_rq3, texto=True),
+                    ler(km), ler(tost))
+    args.saida.mkdir(parents=True, exist_ok=True)
+    tabela.to_csv(saida, index=False, encoding="utf-8")
 
     for secao, grupo in tabela.groupby("secao", sort=False):
         print(f"\n== {secao} ==")
@@ -350,7 +358,7 @@ def main():
             texto = r.leitura if r.leitura else f"{r.indicador}: {r.situacao} ({r.como_foi_calculado})"
             print(f" - {texto}")
     aguardando = tabela.situacao.eq("aguardando dados").sum()
-    print(f"\n{len(tabela)} indicadores ({aguardando} aguardando dados). Salvo em {ARQ_SAIDA}")
+    print(f"\n{len(tabela)} indicadores ({aguardando} aguardando dados). Salvo em {saida}")
 
 
 if __name__ == "__main__":

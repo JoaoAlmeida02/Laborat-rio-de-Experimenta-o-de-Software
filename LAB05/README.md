@@ -126,3 +126,11 @@ O dashboard dá preferência ao CSV bruto. Os filtros selecionam as tabelas e os
 - `dados/piloto/brutos_k6/`: JSON bruto de cada execução (`ord01_T...json`) com o resumo estruturado da fase de medição e todas as métricas brutas do k6.
 - `dados/piloto/ambiente_maquina.json`: metadados da máquina (CPU, núcleos, RAM, SO, versões do Python, Docker, Docker Compose, k6 e imagens fixadas).
 - `dados/piloto/execucao.log`: log completo de progresso e eventuais erros de execução.
+
+## Sprint 3 — reprodução dos resultados
+
+A partir de `LAB05`, execute `python scripts/reproduzir.py`. A reprodução usa `dados/brutos/dados.csv` quando disponível e avisa ao recorrer ao piloto. A saída padrão é `resultados/`, onde os relatórios e gráficos são regenerados e o histórico da execução é gravado em `reproducao_log.md`. Use `--saida` para guardar uma execução em outra pasta.
+
+Para validar a coleta definitiva contra o k planejado, passe `--entrada dados/brutos/dados.csv --repeticoes N`, substituindo `N` pelo k definido. Sem essa opção, o k da coleta completa é inferido do maior número de repetição encontrado. `--rq3` seleciona o CSV de correções e `--com-impacto` acrescenta a tabela de impacto. Se quiser continuar após uma falha de análise, use `--no-parar-no-erro`. Uma falha de validação bloqueia a reprodução.
+
+A reprodução trabalha com os CSVs existentes e dispensa Docker e k6. O método, o ambiente e as limitações estão na [proposta do grupo](docs/proposta.md#método-e-ambiente-executados-sprint-3).
