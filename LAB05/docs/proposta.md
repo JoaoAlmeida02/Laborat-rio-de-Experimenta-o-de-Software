@@ -177,3 +177,42 @@ A lista completa, com mitigações, será feita na S02 em `docs/ameacas_validade
 ## 14. Coleta piloto
 
 *A preencher pelo Vitor depois do piloto:* data, máquina, duração de cada execução e principais observações.
+
+---
+
+## Método e ambiente executados (Sprint 3)
+
+### RQ1 e RQ2
+
+O experimento controlado usou um desenho fatorial completo 2×2. Os fatores foram a versão do PHP (8.4.26 ou 8.4.27) e a mitigação (desligada ou ligada, com `session.upload_progress.enabled` em `1` ou `0`, respectivamente). T1 e T2 usaram PHP 8.4.26, e T3 e T4 usaram PHP 8.4.27. A mitigação estava ligada em T2 e T4. Conferiu-se a configuração efetiva antes da carga.
+
+A unidade experimental foi a execução completa de um tratamento. Cada tratamento teve k repetições em ordem embaralhada com semente 42. Antes de cada execução, os contêineres e os volumes do experimento foram recriados. O k6 usou 10 usuários virtuais, com 30 s de aquecimento e 60 s de medição. As métricas do k6 foram consolidadas somente na fase de medição. A carga percorreu a página inicial do WordPress, a API REST de posts (`/wp-json/wp/v2/posts`) e o endpoint de sessão e upload benigno (`/?lab05_upload=1`). Em cada execução, registraram-se vazão em req/s, latências p50, p95 e p99 em ms e proporção de erros, por endpoint e no agregado. A memória média e de pico do PHP-FPM foi amostrada via `docker stats` e registrada por execução.
+
+A análise descritiva resume a distribuição por tratamento e endpoint. A ANOVA fatorial 2×2 estima os efeitos de versão, mitigação e interação. Quando os pressupostos falham, usa-se ART-ANOVA. Reporta-se η² parcial, interpretado na escala dos postos no caso de ART. O TOST avalia equivalência prática na escala original com margem de ±5% da mediana de referência. A correção de Holm é aplicada às famílias de testes. Valores extremos são sinalizados pelo critério de 1,5×IQR na reprodução e mantidos na análise.
+
+### RQ3
+
+A análise observacional mede o tempo até a primeira publicação de uma correção nos canais dos distribuidores. A origem temporal é 21/10/2026 e os registros sem evento observado até a data de corte são censurados à direita. Kaplan–Meier estima a probabilidade de permanecer sem a primeira correção. O log-rank compara as curvas, com ajuste de Holm nas comparações par a par. A análise principal compara distribuições Linux, nuvem e hospedagem. A análise exploratória compara as distribuições Linux comerciais e comunitárias.
+
+### Ética e ambiente
+
+A carga foi enviada exclusivamente aos contêineres locais do grupo. O endpoint recebeu apenas um arquivo benigno de 10 KiB, descartado após a contagem dos bytes. Nenhum exploit foi escrito ou executado. A RQ3 usou registros públicos.
+
+O ambiente do piloto foi registrado em [ambiente_maquina.json](../dados/piloto/ambiente_maquina.json).
+
+| Componente | Registro do piloto |
+| --- | --- |
+| CPU | Intel Core i5-1235U de 12ª geração, 10 núcleos físicos e 12 lógicos |
+| RAM | 7,71 GB |
+| Sistema operacional | Windows 11 AMD64, versão 10.0.26200 |
+| Ferramentas | Docker 28.1.1 (build 4eba377), Docker Compose v2.35.1-desktop.1, Python 3.12.3 e k6 v2.4.0 executado localmente |
+| Imagens | `php:8.4.26-fpm`, `php:8.4.27-fpm`, `nginx:1.27.5-alpine`, `mariadb:11.4.13` e `wordpress:6.9.4-fpm`. `grafana/k6:1.0.0` era a alternativa em contêiner |
+| Ambiente da coleta definitiva | [PREENCHER APÓS A COLETA] |
+
+### Resultados preliminares e limitações
+
+O piloto completou oito execuções, duas por tratamento. A análise de RQ1/RQ2 aproveitou todas as linhas do piloto e o CSV registrou 0% de erro. A disponibilidade de dois resultados por tratamento permite verificar o procedimento de coleta e análise. O piloto tem poder insuficiente para estabelecer um efeito de desempenho, sua ausência ou equivalência prática. O k definitivo continua provisório, pois a tabela de poder disponível usa variabilidade assumida. **[ATUALIZAR COM OS DADOS FINAIS]** Registrar k, efeitos, incerteza e conclusão de equivalência após a coleta definitiva. [Resumo RQ1/RQ2](../resultados/rq1_rq2_resumo.md)
+
+Na RQ3, a mediana estimada foi de zero dias em distribuições Linux e hospedagem, e nove dias em nuvem, com limite superior do IC de 95% não estimável em nuvem. Hospedagem e nuvem tiveram dois eventos cada. O log-rank tem baixo poder e a comparação entre grupos é inconclusiva. Os boletins indicam quando a primeira correção ficou disponível. O estudo não mede quando ela foi instalada nem a exposição efetiva dos servidores. [Resumo RQ3](../resultados/piloto/rq3_resumo.md)
+
+As medições de desempenho representam uma máquina, uma instalação WordPress e o perfil de carga testado. A validade externa é limitada para outras aplicações PHP, configurações, equipamentos e cargas de produção. **[ATUALIZAR COM OS DADOS FINAIS]** Conferir a validade externa à luz do ambiente e das repetições definitivas.
