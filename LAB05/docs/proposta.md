@@ -4,7 +4,7 @@
 
 **Grupo:** Lucas Ferreira (A — Planejamento e Método) · Vitor Veiga (B — Instrumentação e Operação) · João Almeida (C — Análise e Impacto)
 
-**Versão:** 1ª versão (S01) — será revisada na S03.
+**Versão:** 1ª versão (S01), com as 7 categorias revisadas na S03 (seção 7) e o método executado ao final.
 
 ---
 
@@ -107,17 +107,19 @@ Também é feito o teste de diferença tradicional (ANOVA fatorial 2×2):
 
 O valor de **k** sai da análise de poder feita com os dados do piloto (S01, João), como no LAB04.
 
-## 7. As 7 categorias da pesquisa (1ª versão)
+## 7. As 7 categorias da pesquisa (versão revisada na S03)
 
-| Categoria | Classificação | Justificativa |
-|---|---|---|
-| **Natureza** | Aplicada | Gera conhecimento para uma decisão prática: atualizar o PHP e aplicar a mitigação tem custo? |
-| **Objetivos** | Explicativa (RQ1/RQ2) e descritiva (RQ3) | RQ1/RQ2 investigam se a correção e a mitigação *causam* mudança de desempenho; RQ3 descreve como a correção se espalhou |
-| **Abordagem** | Quantitativa | Todas as métricas são numéricas e analisadas com estatística |
-| **Procedimentos** | Experimental (RQ1/RQ2) e documental (RQ3) | RQ1/RQ2 manipulam versão e mitigação; RQ3 usa registros públicos já existentes (boletins e bases de segurança) |
-| **Tempo** | Transversal (RQ1/RQ2) e longitudinal retrospectivo (RQ3) | O experimento mede em uma janela única; a RQ3 acompanha cada distribuidor desde 21/10/2026 até a data da coleta |
-| **Controle** | Alto, em laboratório (RQ1/RQ2); nenhum (RQ3) | No experimento, o grupo controla ambiente, carga e ordem; na RQ3, apenas observa o que já aconteceu |
-| **Nível de evidência** | Experimento controlado (RQ1/RQ2); estudo observacional (RQ3) | RQ1/RQ2 permitem inferência causal no ambiente testado; RQ3 permite só associação (ex.: grupo × tempo), sem causalidade |
+O estudo combina dois caminhos do enunciado: **rodar o software no ambiente do grupo** (RQ1 e RQ2) e **analisar dados de operação** (RQ3). Por isso, várias categorias têm uma classificação para cada parte. A coluna "O que mudou" registra o que a execução real alterou em relação à 1ª versão (S01).
+
+| Categoria | Classificação | Justificativa | O que mudou desde a S01 |
+|---|---|---|---|
+| **Natureza** | Aplicada | O estudo responde a uma decisão prática de quem opera PHP: atualizar para a versão corrigida, ou ligar a mitigação, tem custo de desempenho? E em quanto tempo a correção fica disponível? | Nada. Os resultados foram traduzidos em recomendação (ver `docs/impacto.md`) |
+| **Objetivos** | Explicativa (RQ1/RQ2); descritiva com comparação exploratória (RQ3) | RQ1/RQ2 investigam se a correção e a mitigação **causam** mudança de desempenho. RQ3 descreve o tempo até a correção e compara grupos de distribuidores sem intenção causal | A RQ3 ganhou a comparação entre grupos (log-rank), mas com 14 distribuidores ela é **exploratória**, não confirmatória |
+| **Abordagem** | Quantitativa | Todas as variáveis são numéricas (requisições/s, ms, MB, dias) ou categóricas de agrupamento, analisadas com estatística descritiva e inferencial | Parte dos dados da RQ3 (9 fontes) foi **lida em documentos** (boletins e changelogs) e registrada à mão, com link e data de acesso. A leitura é qualitativa, mas o dado final é uma data, então a abordagem segue quantitativa |
+| **Procedimentos** | Experimental (RQ1/RQ2); documental *ex post facto* (RQ3) | RQ1/RQ2: experimento fatorial 2×2 completo, com os dois fatores manipulados pelo grupo, 24 repetições por tratamento e ordem aleatória. RQ3: registros públicos que já existiam antes do estudo (avisos de segurança de 16 distribuidores), coletados por API e à mão | O número de repetições foi definido pela análise de poder (k = 24, 96 execuções) |
+| **Tempo** | Transversal (RQ1/RQ2); longitudinal retrospectivo (RQ3) | O experimento mediu os quatro tratamentos numa única janela de coleta de cerca de 3h45 (02/12/2026, 01:37 a 05:22 UTC). A RQ3 acompanha cada distribuidor de 21/10/2026 até a data de corte (24/11/2026), com censura à direita de quem não corrigiu | A data de corte foi fixada (24/11/2026) para que a análise seja reproduzível |
+| **Controle** | Alto, em laboratório (RQ1/RQ2); nenhum (RQ3) | RQ1/RQ2: versão e mitigação manipuladas, imagens fixadas por versão, contêineres e banco recriados a cada execução, ordem aleatória com semente fixa. RQ3: o grupo só observa o que os distribuidores já publicaram | O controle não foi total: carga (k6) e servidor rodaram no mesmo notebook de 4 núcleos, com cotas de CPU e não núcleos fixos (ameaças I3 e E1); o piloto rodou em outra máquina (I7) |
+| **Nível de evidência** | Experimento controlado randomizado em laboratório (RQ1/RQ2); estudo observacional descritivo com amostra pequena (RQ3) | RQ1/RQ2 têm o nível mais alto entre os tipos de estudo usados, porque a randomização permite inferência causal no ambiente testado. RQ3 só permite associação (grupo × tempo), sem causalidade, e com baixo poder | Na prática, a evidência da RQ1/RQ2 é forte para afirmar que **nenhum efeito foi detectado** e que a memória é equivalente, mas **insuficiente para afirmar equivalência** de latência e vazão dentro de ±5% (variabilidade maior que a do piloto, ameaça C1). Na RQ3, a diferença Linux × nuvem depende de uma data aproximada (ameaça K9) |
 
 ## 8. Plano de coleta
 

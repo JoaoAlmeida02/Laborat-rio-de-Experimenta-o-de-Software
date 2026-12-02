@@ -1,12 +1,19 @@
-# LAB05 — Ameaças à Validade (Sprint 2)
+# LAB05 — Ameaças à Validade
 
-Este documento lista as ameaças dos quatro tipos para as duas partes do estudo: o **experimento** (RQ1 e RQ2, custo da correção e da mitigação) e os **dados de operação** (RQ3, tempo até a correção). Cada ameaça traz a mitigação e a situação:
+*Versão final (S03), atualizada depois da coleta completa: k = 24 repetições por tratamento, 96 execuções.*
 
-- ✅ **aplicada:** já está no código ou nos dados.
-- 🔄 **planejada:** será feita até a S03.
-- ⚠️ **residual:** não há como eliminar; entra nas limitações do documento final.
+Este documento lista as ameaças dos quatro tipos para as duas partes do estudo: o **experimento** (RQ1 e RQ2, custo da correção e da mitigação) e os **dados de operação** (RQ3, tempo até a correção). Cada ameaça traz a mitigação e a situação final:
 
-Referências: [`docs/proposta.md`](proposta.md) (seção 11, primeira lista), [`scripts/executar_benchmarks.py`](../scripts/executar_benchmarks.py), [`scripts/poder.py`](../scripts/poder.py), [`scripts/coleta_correcoes.py`](../scripts/coleta_correcoes.py).
+- ✅ **mitigada:** a mitigação foi aplicada no código, nos dados ou na análise.
+- ⚠️ **residual:** não foi possível eliminar; está nas limitações e muda como os resultados devem ser lidos.
+
+Referências: [`docs/proposta.md`](proposta.md) (seção "Método e ambiente executados"), [`resultados/rq1_rq2_resumo.md`](../resultados/rq1_rq2_resumo.md), [`resultados/rq3_resumo.md`](../resultados/rq3_resumo.md), [`resultados/poder_k.csv`](../resultados/poder_k.csv), [`dados/brutos/ambiente_maquina.json`](../dados/brutos/ambiente_maquina.json).
+
+### As três ameaças que mais pesam nas conclusões
+
+1. **C1 — variabilidade real maior que a do piloto.** O k = 24 foi calculado com um ruído menor que o observado na coleta final. Por isso o TOST ficou **inconclusivo** para vazão, p95 e p99: não dá para afirmar que a correção é "de graça", só que nenhum efeito foi detectado.
+2. **K9 — data da AWS é um limite superior.** A diferença entre Linux e nuvem na RQ3 depende dela: com a AWS no dia 0, o log-rank deixa de ser significativo (p = 0,0097 → p = 0,10).
+3. **I3/E1 — um notebook de 4 núcleos com carga e servidor juntos.** Os valores absolutos (ex.: p95 ≈ 744 ms) não representam um servidor de produção; só as diferenças relativas entre tratamentos têm sentido.
 
 ---
 
@@ -16,12 +23,13 @@ Referências: [`docs/proposta.md`](proposta.md) (seção 11, primeira lista), [`
 
 | # | Ameaça | RQ | Mitigação | Situação |
 |---|---|---|---|---|
-| C1 | **Poder insuficiente para o TOST.** O `resultados/poder_k.csv` atual usa variabilidade **assumida** (σ = 0,03), porque o piloto ainda não foi versionado. Se o ruído real for maior, k = 5 pode não bastar para concluir equivalência | RQ1, RQ2 | Rodar o piloto, versionar em `dados/piloto/` e refazer o `poder.py` com o σ medido (o script já usa o limite superior de um IC de 80% para não subestimar k) | 🔄 planejada (antes da coleta completa) |
-| C2 | **Comparações múltiplas.** São 2 fatores + interação, em 3 endpoints e em várias métricas (rps, p50, p95, p99, memória, erro). Muitos testes aumentam a chance de um falso positivo | RQ1, RQ2 | Definir antes da análise uma métrica principal (p95 da rota geral) e corrigir as demais com Holm | 🔄 planejada |
-| C3 | **Pressupostos da ANOVA.** Latências são assimétricas e podem ter variância diferente entre tratamentos | RQ1, RQ2 | Análise sobre o log da métrica; se os resíduos falharem nos pressupostos, usar ART-ANOVA | 🔄 planejada |
-| C4 | **Percentis altos instáveis.** O p99 de uma janela de 60 s depende de poucas requisições lentas | RQ1, RQ2 | O `poder.py` escolhe k pela métrica mais ruidosa (em geral o p99); na análise, sugerimos reportar o p99 e decidir pelo p95 (ver C2) | ✅ aplicada (no cálculo de k) / 🔄 decisão |
-| C5 | **Amostra pequena na RQ3.** Entram 14 distribuidores, com 13 eventos e 1 censura. Nuvem e hospedagem têm dois eventos cada. | RQ3 | Reportar Kaplan–Meier e ICs da mediana. Sinalizar baixo poder do log-rank na comparação principal (Linux, nuvem e hospedagem) e na exploratória (Linux comunitário e comercial). Tratar os testes como não conclusivos. | ✅ aplicada na apresentação dos resultados |
-| C6 | **Empates em zero dias.** Com resolução de dia, 10 dos 14 distribuidores corrigiram no próprio dia 21/10. A curva cai quase toda no dia 0 e diferenças de horas desaparecem | RQ3 | Registrar também a data da **última** correção (cobertura completa), que varia mais: o Red Hat leva 21 dias e o Rocky 23 | ✅ aplicada (colunas `data_ultima_correcao` e `dias_ate_ultima_correcao`) |
+| C1 | **Poder menor que o planejado.** O `poder.py` usou a variabilidade do piloto e indicou k = 24 (cobre vazão, p50 e p95 com 80% de poder). Na coleta final, a variabilidade foi **maior**: σ dos logs no agregado `geral` de 0,064 (vazão), 0,075 (p50) e 0,080 (p95), contra 0,039, 0,037 e 0,051 no piloto. No p50 e na vazão, passou até do limite superior que o script usou por segurança. Para o p99, nenhum k até 40 atingia 80% de poder (~42% com k = 24) | RQ1, RQ2 | k definido por simulação a partir do piloto, usando o limite superior de um IC de 80% de σ; resultados de equivalência lidos como "inconclusivos", nunca como "sem efeito" | ⚠️ residual: explica por que vazão, p95 e p99 ficaram inconclusivos |
+| C2 | **Comparações múltiplas.** 2 fatores + interação, 4 endpoints, 7 métricas e 4 contrastes no TOST | RQ1, RQ2 | Holm aplicado separadamente às famílias ANOVA, TOST e teste de diferença além da margem. O impacto usa o p95 e a vazão do agregado `geral` como métricas principais. Efeito colateral: com famílias grandes, o Holm é conservador; no efeito principal da versão no p95, o IC 90% nominal (−0,2% a +4,1%) cabe na margem, mas o p ajustado (0,53) não confirma a equivalência | ✅ mitigada / ⚠️ deixa o TOST mais conservador |
+| C3 | **Pressupostos da ANOVA.** Latências são assimétricas e com variância diferente entre tratamentos | RQ1, RQ2 | Log nas métricas de vazão e latência; Shapiro–Wilk e Levene antes de cada teste; ART-ANOVA quando os pressupostos falham (foi o caso de todas as métricas do agregado, exceto o pico de memória) | ✅ mitigada |
+| C4 | **Percentis altos instáveis.** O p99 de uma janela de 60 s depende de poucas requisições lentas | RQ1, RQ2 | p99 reportado, mas a leitura principal usa p95 (ver C1: poder ~42% para o p99) | ✅ mitigada / ⚠️ p99 com baixo poder |
+| C5 | **Amostra pequena na RQ3.** Entram 14 distribuidores, com 13 eventos e 1 censura. Nuvem e hospedagem têm dois eventos cada | RQ3 | Kaplan–Meier com IC da mediana; baixo poder do log-rank sinalizado na comparação principal (Linux, nuvem e hospedagem) e na exploratória (Linux comunitário e comercial); testes tratados como exploratórios | ✅ mitigada na apresentação dos resultados |
+| C6 | **Empates em zero dias.** Com resolução de dia, 10 dos 14 distribuidores corrigiram no próprio dia 21/10 | RQ3 | Registrar também a data da **última** correção (cobertura completa), que varia mais: até 21 dias no Red Hat e 23 no Rocky | ✅ mitigada |
+| C7 | **Valores extremos mantidos.** No p95 do agregado `geral`, 9 das 96 execuções estão fora de 1,5×IQR do próprio tratamento (ex.: uma execução do T1 com 366 ms, contra mediana de 744 ms) | RQ1, RQ2 | Valores sinalizados na reprodução e **mantidos** (não há motivo técnico para descartá-los); testes baseados em postos (ART) são pouco sensíveis a eles | ✅ mitigada / ⚠️ aumentam a variância e contribuem para C1 |
 
 ## 2. Validade interna
 
@@ -29,12 +37,13 @@ Referências: [`docs/proposta.md`](proposta.md) (seção 11, primeira lista), [`
 
 | # | Ameaça | RQ | Mitigação | Situação |
 |---|---|---|---|---|
-| I1 | **Ordem dos tratamentos.** Aquecimento da máquina, atualizações em segundo plano ou cache do disco podem favorecer quem roda por último | RQ1, RQ2 | Ordem aleatória com semente fixa (42) | ✅ aplicada |
-| I2 | **Estado residual entre execuções.** Sessões, cache do OPcache e do banco de uma repetição afetando a seguinte | RQ1, RQ2 | `docker compose down -v` a cada repetição, banco recriado com 50 posts determinísticos, 30 s de aquecimento descartados | ✅ aplicada |
-| I3 | **Disputa de CPU entre a carga e o servidor.** Os contêineres usam **cotas** de CPU (`cpus: "2.0"`), e não **núcleos fixos** (`cpuset`) como previa a proposta. O k6 e o PHP-FPM podem disputar os mesmos núcleos | RQ1, RQ2 | Fixar núcleos com `cpuset` (ex.: k6 em 0–1, PHP-FPM em 2–3) ou, no mínimo, registrar o uso de CPU do host durante cada execução | 🔄 planejada (combinar com o Vitor) |
-| I4 | **Ruído da máquina.** Windows + Docker Desktop + WSL2 adicionam uma camada de virtualização; antivírus, indexação e modo de energia variam ao longo do dia | RQ1, RQ2 | Registrar o ambiente (`ambiente_maquina.json`); coletar com o notebook na tomada, em modo desempenho e sem outros programas; marcar no log execuções feitas fora dessas condições | 🔄 planejada |
-| I5 | **Diferenças entre as imagens além da correção.** `php:8.4.26-fpm` e `php:8.4.27-fpm` podem diferir em outras correções de bugs ou na imagem base | RQ1 | As imagens são fixadas por versão; a diferença medida é atribuída à **release** 8.4.27 como um todo, e não a um único commit (ver construto K1) | ⚠️ residual |
-| I6 | **Exclusões na RQ3 podem enviesar o resultado.** Alpine (corrigido, mas sem data) e Docker Hub (sem data de primeira publicação) ficam fora. Se justamente os mais lentos forem os de dado incerto, o ecossistema parece mais rápido do que é | RQ3 | Google Cloud e Plesk foram verificados nas fontes oficiais e entraram na análise; reportar no documento quais ficaram fora e por quê | ✅ aplicada / ⚠️ residual |
+| I1 | **Ordem dos tratamentos.** Aquecimento da máquina ou tarefas em segundo plano favorecendo quem roda por último | RQ1, RQ2 | 96 execuções em ordem aleatória com semente fixa (42) | ✅ mitigada |
+| I2 | **Estado residual entre execuções.** Sessões, OPcache e banco de uma repetição afetando a seguinte | RQ1, RQ2 | Contêineres e volumes recriados a cada execução (`down -v`), banco recriado com 50 posts determinísticos, 30 s de aquecimento descartados, configuração efetiva conferida antes da carga | ✅ mitigada |
+| I3 | **Disputa de CPU entre a carga e o servidor.** Os contêineres usam **cotas** de CPU (`cpus`), e não **núcleos fixos** (`cpuset`). A coleta final rodou num notebook de **4 núcleos físicos** (8 lógicos), onde as cotas somadas dos contêineres e do k6 passam do número de núcleos físicos | RQ1, RQ2 | Cotas iguais em todos os tratamentos e ordem aleatória: a disputa afeta todos os tratamentos da mesma forma, mas aumenta o ruído (ver C1) | ⚠️ residual |
+| I4 | **Ruído da máquina.** Windows + Docker Desktop + WSL2, antivírus, indexação e modo de energia | RQ1, RQ2 | Ambiente registrado em `dados/brutos/ambiente_maquina.json`; imagens fixadas por versão; 0% de erro HTTP e nenhuma falha nas 96 execuções (`validar_dados.py`) | ✅ mitigada / ⚠️ residual |
+| I5 | **Diferenças entre as imagens além da correção.** `php:8.4.26-fpm` e `php:8.4.27-fpm` podem diferir em outras correções | RQ1 | A diferença medida é atribuída à **release** 8.4.27 como um todo (ver K1) | ⚠️ residual |
+| I6 | **Exclusões na RQ3.** Alpine (corrigido, mas sem data) e Docker Hub (sem data de primeira publicação) ficam fora | RQ3 | Google Cloud e Plesk verificados nas fontes oficiais e incluídos; exclusões listadas em `dados/rq3_correcoes.csv` | ✅ mitigada / ⚠️ residual |
+| I7 | **Piloto em outra máquina.** O piloto rodou num i5-1235U (10 núcleos físicos) e a coleta final num i5-11300H (4 núcleos físicos). A variabilidade usada para escolher k veio de uma máquina diferente da final | RQ1, RQ2 | O piloto serviu só para estimar k; nenhum resultado do piloto entra nas conclusões | ⚠️ residual (causa provável de C1) |
 
 ## 3. Validade de construto
 
@@ -42,17 +51,17 @@ Referências: [`docs/proposta.md`](proposta.md) (seção 11, primeira lista), [`
 
 | # | Ameaça | RQ | Mitigação | Situação |
 |---|---|---|---|---|
-| K1 | **"Custo da correção" = custo da release.** A 8.4.27 traz a correção do PHP2Shell e outras mudanças | RQ1 | Formular a conclusão como "atualizar de 8.4.26 para 8.4.27 custa X", que é a decisão real de quem opera o PHP | ✅ aplicada (na formulação da RQ1) |
-| K2 | **Carga sintética.** O k6 com 10 usuários virtuais e 3 endpoints não representa o tráfego de um site real (cache de página, mídia, plugins) | RQ1, RQ2 | Usar um WordPress real (6.9.4) com conteúdo determinístico e três tipos de rota; a carga exercita de fato o recurso afetado pela mitigação (campo `PHP_SESSION_UPLOAD_PROGRESS` no upload) | ✅ aplicada / ⚠️ residual |
-| K3 | **Lei de Goodhart.** Olhar só a média ou o rps esconderia uma piora no pior caso | RQ1, RQ2 | Medir p50, p95 e p99 e a taxa de erro, não só a média | ✅ aplicada |
-| K4 | **Margem de equivalência arbitrária.** ±5% é uma escolha do grupo; com outra margem a conclusão pode mudar | RQ1, RQ2 | Justificar a margem (variação típica de releases de manutenção) e reportar também a menor margem que o k escolhido consegue confirmar (já calculada pelo `poder.py`) | ✅ aplicada / 🔄 justificar no texto |
-| K5 | **Cada fonte tem um significado de "data".** Ubuntu: publicação do aviso USN. Red Hat e Rocky: data da release do RHSA/RLSA. OSV (AlmaLinux, SUSE): `published` do aviso. Fedora: chegada ao repositório estável (`date_stable`). Páginas manuais: data do boletim. Nem sempre é o momento em que o pacote ficou disponível no espelho do usuário | RQ3 | Usar sempre a data do **aviso do próprio distribuidor** (nunca o `published` da CVE no OSV, que é a data da CVE); documentar o campo de cada fonte em `rq3_fontes.csv` | ✅ aplicada |
-| K6 | **Divulgação coordenada.** Distribuições recebem aviso antecipado (embargo) do projeto PHP. Corrigir "no dia 0" mede a **participação na divulgação coordenada**, não a velocidade de reação depois do anúncio | RQ3 | Interpretar o dia 0 dessa forma no texto e discutir que quem ficou fora do embargo (nuvens, painéis) aparece depois | 🔄 planejada (texto) |
-| K7 | **"Primeira correção" ≠ "todos protegidos".** Um distribuidor corrige um produto no dia 0 e outro semanas depois (Red Hat: 21/10 a 11/11; AlmaLinux: até 11/11; Rocky: até 13/11). Há também produtos que **nunca** serão corrigidos (Amazon Linux: 2 com "No Fix Planned"; Azure Windows: fim de vida) | RQ3 | Evento principal = 1ª correção, mais as colunas de última correção e de produtos pendentes | ✅ aplicada |
-| K8 | **Ausência de evidência ≠ ausência de correção.** O Azure está censurado porque não encontramos data publicada de conclusão; ele pode ter corrigido sem anunciar | RQ3 | Marcar a situação como `sem_correcao_publicada` (e não "não corrigiu") e registrar o link e a data de acesso | ✅ aplicada |
-| K9 | **Data aproximada.** O boletim da AWS não informa quando o Elastic Beanstalk foi corrigido; usamos 30/10 (última atualização do boletim) como limite superior | RQ3 | Coluna `precisao_data = limite_superior`; análise de sensibilidade com a AWS no dia 0 e no dia 9 | ✅ aplicada / 🔄 sensibilidade |
-| K10 | **Fuso horário.** As datas automáticas são tomadas em UTC. Um aviso do Rocky às 00:08 UTC de 22/10 foi publicado na noite de 21/10 nas Américas e conta como 1 dia. As notas do Google estão no fuso do Pacífico (EUA) | RQ3 | Usar UTC nas fontes automáticas, registrar o fuso das manuais e citar o caso no texto | ✅ aplicada / ⚠️ residual |
-| K11 | **Fontes que se corrigem ou se contradizem.** A nota do App Engine de 21/10 foi marcada depois pelo próprio Google como **incorreta**. Posts do fórum do Plesk diziam que não haveria correção para PHP 8.1 ou anterior, mas o changelog oficial mostra o backport em 21/10 | RQ3 | Usar só fontes **oficiais** do distribuidor (nunca fóruns ou blogs de terceiros) e, quando a própria fonte se corrige, usar a versão corrigida e registrar isso na observação | ✅ aplicada |
+| K1 | **"Custo da correção" = custo da release.** A 8.4.27 traz a correção do PHP2Shell e outras mudanças | RQ1 | Conclusão formulada como "atualizar de 8.4.26 para 8.4.27", que é a decisão real de quem opera o PHP | ✅ mitigada |
+| K2 | **Carga sintética.** O k6 com 10 usuários virtuais e 3 endpoints não representa o tráfego de um site real (cache de página, mídia, plugins) | RQ1, RQ2 | WordPress real (6.9.4) com conteúdo determinístico e três tipos de rota; a carga exercita de fato o recurso afetado pela mitigação (campo `PHP_SESSION_UPLOAD_PROGRESS` no upload) | ✅ mitigada / ⚠️ residual |
+| K3 | **Lei de Goodhart.** Olhar só a média ou a vazão esconderia uma piora no pior caso | RQ1, RQ2 | p50, p95, p99, memória e taxa de erro medidos, não só a média | ✅ mitigada |
+| K4 | **Margem de equivalência arbitrária.** ±5% é uma escolha do grupo | RQ1, RQ2 | Margem fixada **antes** da coleta (proposta, S01) e não alterada depois dos resultados; os intervalos de confiança são reportados, para o leitor aplicar a própria margem | ✅ mitigada / ⚠️ residual |
+| K5 | **Cada fonte tem um significado de "data".** Ubuntu: aviso USN. Red Hat e Rocky: release do RHSA/RLSA. OSV (AlmaLinux, SUSE): `published` do aviso. Fedora: `date_stable`. Páginas manuais: data do boletim | RQ3 | Sempre a data do **aviso do próprio distribuidor** (nunca a data da CVE); campo de cada fonte documentado em `rq3_fontes.csv` | ✅ mitigada |
+| K6 | **Divulgação coordenada.** Distribuições recebem aviso antecipado (embargo) do projeto PHP | RQ3 | O dia 0 é interpretado como **participação na divulgação coordenada**, não como velocidade de reação (ver `docs/impacto.md`) | ✅ mitigada |
+| K7 | **"Primeira correção" ≠ "todos protegidos".** Red Hat: 21/10 a 11/11; AlmaLinux: até 11/11; Rocky: até 13/11. Amazon Linux: 2 produtos com "No Fix Planned"; Azure Windows: fim de vida | RQ3 | Evento principal = 1ª correção, mais as colunas de última correção e de produtos pendentes | ✅ mitigada |
+| K8 | **Ausência de evidência ≠ ausência de correção.** O Azure está censurado porque não há data publicada de conclusão | RQ3 | Situação registrada como `sem_correcao_publicada`, com link e data de acesso | ✅ mitigada |
+| K9 | **Data aproximada da AWS.** O boletim não informa quando o Elastic Beanstalk foi corrigido; usamos 30/10 (9 dias) como limite superior. **Análise de sensibilidade:** com a AWS no dia 0, a mediana da nuvem cai de 9 para 1 dia e o log-rank multigrupo passa de p = 0,0097 para p = 0,10 | RQ3 | Coluna `precisao_data = limite_superior` e análise de sensibilidade; a diferença entre Linux e nuvem é apresentada como **dependente dessa data** | ✅ mitigada / ⚠️ a conclusão Linux × nuvem não é robusta |
+| K10 | **Fuso horário.** Datas automáticas em UTC; um aviso do Rocky às 00:08 UTC de 22/10 conta como 1 dia; notas do Google no fuso do Pacífico (EUA) | RQ3 | UTC nas fontes automáticas e fuso das manuais registrado | ✅ mitigada / ⚠️ residual |
+| K11 | **Fontes que se corrigem ou se contradizem.** Nota do App Engine de 21/10 marcada pelo Google como incorreta; fórum do Plesk contradizendo o changelog oficial | RQ3 | Só fontes **oficiais** do distribuidor; quando a fonte se corrige, vale a versão corrigida | ✅ mitigada |
 
 ## 4. Validade externa
 
@@ -60,16 +69,8 @@ Referências: [`docs/proposta.md`](proposta.md) (seção 11, primeira lista), [`
 
 | # | Ameaça | RQ | Mitigação | Situação |
 |---|---|---|---|---|
-| E1 | **Uma máquina, um sistema.** Os números de desempenho valem para a máquina do Vitor com Docker Desktop no Windows; um servidor Linux dedicado pode ter outro comportamento | RQ1, RQ2 | Reportar o ambiente completo; falar em diferença **relativa** (%) entre versões, que tende a se manter melhor que o valor absoluto | ⚠️ residual |
-| E2 | **Um ramo e uma aplicação.** Só PHP 8.4 e WordPress. Outros ramos (8.2, 8.3, 8.5) e frameworks (Laravel, Drupal) podem reagir diferente | RQ1, RQ2 | Opcional da S02: repetir na linha 8.3 (8.3.35 × 8.3.36) | 🔄 opcional |
-| E3 | **Amostra de distribuidores por conveniência.** Os 16 distribuidores foram escolhidos por serem conhecidos e terem fontes públicas, não por sorteio. Distribuidores menores e hospedagens compartilhadas não estão representados | RQ3 | Não generalizar para "todo o ecossistema"; falar em "principais distribuições e plataformas" | ⚠️ residual |
-| E4 | **Disponível ≠ instalado.** A RQ3 mede quando a correção ficou **disponível**, não quando os servidores foram de fato atualizados. Usar esse tempo como "tempo de exposição" subestima a exposição real | RQ3 | Deixar explícito no impacto (S03) o que **não** dá para afirmar | 🔄 planejada (S03) |
-| E5 | **Estimativa de sites expostos.** O W3Techs só enxerga a versão do PHP em sites que a revelam (ex.: cabeçalho `X-Powered-By`); a estimativa de ~44,6% de sites em ramos sem correção pode estar enviesada | Impacto | Citar como estimativa, com fonte e data de acesso | ✅ aplicada |
-
----
-
-## Resumo do que falta
-
-1. **Antes da coleta completa (Vitor e João):** rodar e versionar o piloto e recalcular k com o σ medido (C1); decidir sobre `cpuset` (I3).
-2. **Análise (João):** métrica principal e correção de Holm (C2); log-rank só entre comunitário e comercial (C5); sensibilidade da AWS (K9).
-3. **Texto final (S03):** interpretação do dia 0 como divulgação coordenada (K6) e limites do impacto (E4).
+| E1 | **Uma máquina, um sistema.** A coleta final rodou no notebook do João (i5-11300H, 4 núcleos físicos, 7,79 GB de RAM, Windows 11 + Docker Desktop), com carga e servidor no mesmo equipamento | RQ1, RQ2 | Ambiente completo registrado; resultados lidos como diferença **relativa** (%) entre tratamentos, nunca como valor absoluto de produção | ⚠️ residual |
+| E2 | **Um ramo e uma aplicação.** Só PHP 8.4 e WordPress. Outros ramos (8.2, 8.3, 8.5) e aplicações (Laravel, Drupal) podem reagir diferente | RQ1, RQ2 | A repetição na linha 8.3, prevista como opcional, não foi feita | ⚠️ residual |
+| E3 | **Amostra de distribuidores por conveniência.** 16 distribuidores escolhidos por serem conhecidos e terem fontes públicas | RQ3 | Conclusões restritas às "principais distribuições e plataformas", não a todo o ecossistema | ⚠️ residual |
+| E4 | **Disponível ≠ instalado.** A RQ3 mede quando a correção ficou **disponível**, não quando os servidores foram atualizados | RQ3 | Explícito em `docs/impacto.md`, na seção do que não é possível afirmar | ✅ mitigada / ⚠️ residual |
+| E5 | **Estimativa de sites expostos.** O W3Techs só enxerga a versão do PHP em sites que a revelam; ~44,6% de sites PHP em ramos sem correção oficial é uma estimativa | Impacto | Citada como estimativa, com fonte e data de acesso; backports (cPanel, Plesk, Red Hat) citados como contraponto | ✅ mitigada |
