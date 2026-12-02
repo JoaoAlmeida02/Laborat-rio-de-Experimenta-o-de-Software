@@ -106,6 +106,8 @@ def registrar(caminho, entradas, etapas):
 
 
 def main(argv=None):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # evita erro de codificação no console cp1252 do Windows
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--entrada", type=Path)
     parser.add_argument("--saida", type=Path, default=RAIZ_LAB05 / "resultados")

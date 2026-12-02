@@ -75,17 +75,24 @@ def cartoes(df, metrica, contraste=("T1", "T3")):
     if df is None or df.empty:
         st.info("Sem execuções válidas para os filtros selecionados.")
         return
-    colunas = st.columns(6)
-    for col, nome, campo, formato in zip(colunas, ["RPS", "Latência p95", "Memória média", "Taxa de erro"],
-                                        ["rps", "p95_ms", "mem_php_media_mb", "taxa_erro"],
-                                        [".2f", ".2f", ".2f", ".2%"]):
+    # Cada execução tem uma linha "geral" e uma por endpoint. Misturá-las distorce as medianas
+    # (o RPS de um endpoint é cerca de 1/3 do agregado), então os cartões usam uma só visão.
+    if "geral" in set(df.endpoint):
+        base_cartoes, visao = df[df.endpoint.eq("geral")], "agregado (todos os endpoints)"
+    else:
+        base_cartoes, visao = df, "endpoints selecionados"
+    st.caption(f"Cartões: mediana por execução · {visao}")
+    campos = [("RPS", "rps", ".2f"), ("Latência p95", "p95_ms", ".1f"),
+              ("Memória média", "mem_php_media_mb", ".1f"), ("Taxa de erro", "taxa_erro", ".2%")]
+    colunas = st.columns(3)
+    for col, (nome, campo, formato) in zip(colunas * 2, campos):
         unidade = "" if campo == "taxa_erro" else f" {METRICAS[campo]}"
-        col.metric(nome, f"{df[campo].median():{formato}}{unidade}")
-    colunas[4].metric("Execuções", df.execucao_id.nunique())
-    medianas = df.groupby("tratamento")[metrica].median()
+        col.metric(nome, f"{base_cartoes[campo].median():{formato}}{unidade}")
+    colunas[1].metric("Execuções", df.execucao_id.nunique())
+    medianas = base_cartoes.groupby("tratamento")[metrica].median()
     base, alvo = [medianas.get(t, np.nan) for t in contraste]
     delta = f"{(alvo-base)/base:+.2%}" if np.isfinite([base, alvo]).all() and base else "—"
-    colunas[5].metric(f"Δ {contraste[1]} vs {contraste[0]} · {metrica}", delta)
+    colunas[2].metric(f"Δ {contraste[1]} vs {contraste[0]} · {metrica}", delta)
 
 
 def intervalos(df, metrica, avisos, chave):
@@ -334,8 +341,21 @@ def main():
                         "- **Construto:** métricas e unidades definidas por endpoint.\n"
                         "- **Externa:** conclusões restritas à configuração avaliada.")
     with abas[6]:
-        cartoes(df, metrica)
-        tabela(carregar_csv(RESULTADOS / "impacto.csv"), "disponível na Sprint 3")
+        impacto = carregar_csv(RESULTADOS / "impacto.csv")
+        if impacto is None or impacto.empty:
+            st.info("Gere resultados/impacto.csv com `python scripts/impacto.py`.")
+        else:
+            for secao, sub in impacto.groupby("secao", sort=False):
+                st.subheader(secao)
+                destaque = sub.head(3)
+                for col, r in zip(st.columns(len(destaque)), destaque.itertuples()):
+                    valor = f"{r.valor:,.0f}".replace(",", ".") if r.valor >= 1000 else f"{r.valor:g}"
+                    col.metric(r.indicador, valor)
+                    col.caption(r.unidade)
+                for r in sub.itertuples():
+                    st.markdown(f"- {r.leitura} _Limitação:_ {r.limitacao}")
+                with st.expander(f"Método e fontes · {secao}"):
+                    tabela(sub[["indicador", "valor", "unidade", "situacao", "como_foi_calculado", "fonte"]], "")
         st.caption("O experimento não estima quantas instâncias estão expostas ou seriam afetadas no mundo real.")
     with abas[7]:
         cartoes(df, metrica)

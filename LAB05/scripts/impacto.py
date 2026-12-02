@@ -18,6 +18,7 @@ Uso (a partir da pasta LAB05):
 """
 import argparse
 import math
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -340,6 +341,8 @@ def montar(evidencias, docker, correcoes, km, tost):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # setas e acentos quebram no console cp1252 do Windows
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--entrada-rq3", type=Path, default=ARQ_CORRECOES)
     parser.add_argument("--saida", type=Path, default=RESULTADOS)

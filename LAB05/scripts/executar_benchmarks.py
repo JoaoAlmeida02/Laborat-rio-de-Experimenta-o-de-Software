@@ -679,6 +679,17 @@ def extrair_linhas_csv(
     return linhas
 
 
+def execucoes_concluidas(caminho_csv: Path) -> set[str]:
+    """IDs de execuções já gravadas por completo (4 linhas: geral + 3 endpoints) no CSV consolidado."""
+    if not caminho_csv.exists() or caminho_csv.stat().st_size == 0:
+        return set()
+    with caminho_csv.open(newline="", encoding="utf-8") as f:
+        contagem: dict[str, int] = {}
+        for linha in csv.DictReader(f):
+            contagem[linha["execucao_id"]] = contagem.get(linha["execucao_id"], 0) + 1
+    return {exec_id for exec_id, n in contagem.items() if n >= 4}
+
+
 def gravar_linhas_csv(caminho_csv: Path, linhas: list[dict[str, Any]]) -> None:
     """Grava (anexa) linhas no CSV consolidado, escrevendo cabeçalho se o arquivo não existir."""
     caminho_csv.parent.mkdir(parents=True, exist_ok=True)
@@ -944,7 +955,15 @@ def main(argv: list[str] | None = None) -> int:
 
     sucessos = 0
     falhas = 0
+    # Retomada: o plano é determinístico (semente/k/tratamentos), então o ID identifica a execução.
+    concluidas = execucoes_concluidas(caminho_csv)
+    if concluidas:
+        logger.info("Retomando: %d execução(ões) já registradas em %s serão puladas.", len(concluidas), caminho_csv.name)
     for item in plano:
+        if item.execucao_id in concluidas:
+            logger.info("[%d/%d] %s já concluída — pulando.", item.ordem, len(plano), item.execucao_id)
+            sucessos += 1
+            continue
         ok = executar_uma_rodada(
             execucao=item,
             total_execucoes=len(plano),

@@ -65,6 +65,10 @@ def ler_piloto(pasta=PILOTO):
     for a in arquivos:
         df = pd.read_csv(a)
         if {"tratamento", *METRICAS}.issubset(df.columns):
+            # O piloto traz 4 linhas por execução (geral + 3 endpoints). Misturá-las infla o
+            # sigma com a diferença entre endpoints; o k é definido sobre o agregado "geral".
+            if "endpoint" in df.columns and (df["endpoint"] == "geral").any():
+                df = df[df["endpoint"] == "geral"]
             quadros.append(df)
     return pd.concat(quadros, ignore_index=True) if quadros else None
 

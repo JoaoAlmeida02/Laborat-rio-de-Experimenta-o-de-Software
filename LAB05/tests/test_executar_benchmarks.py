@@ -23,3 +23,13 @@ def test_coleta_completa_vai_para_onde_a_analise_procura():
 def test_saida_informada_e_respeitada():
     pasta, csv = caminhos_de_saida(piloto=False, saida=Path("dados/piloto/smoke"))
     assert (pasta, csv) == (RAIZ / "dados" / "piloto" / "smoke", RAIZ / "dados" / "piloto" / "smoke" / "dados.csv")
+
+
+def test_retomada_considera_so_execucoes_completas(tmp_path):
+    from executar_benchmarks import execucoes_concluidas
+
+    caminho = tmp_path / "dados.csv"
+    assert execucoes_concluidas(caminho) == set()
+    linhas = ["execucao_id"] + ["ord01_T1_rep01"] * 4 + ["ord02_T2_rep01"] * 3
+    caminho.write_text(chr(10).join(linhas) + chr(10), encoding="utf-8")
+    assert execucoes_concluidas(caminho) == {"ord01_T1_rep01"}

@@ -1,9 +1,5 @@
 # RQ3 — Tempo até a primeira correção
 
-> O k é provisório: a análise de poder usa variabilidade assumida.
-
-> DADOS DO PILOTO: sem poder estatístico; não use para conclusões
-
 > Poucos eventos por grupo. Log-rank de baixo poder e não conclusivo. A amostra pequena é uma ameaça à validade de conclusão.
 
 Origem temporal: 21/10/2026. Registros fora da análise: 2.
