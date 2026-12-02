@@ -1,0 +1,32 @@
+{
+  "coletado_em_utc": "2026-12-02T01:37:39.173864+00:00",
+  "sistema_operacional": {
+    "sistema": "Windows",
+    "release": "11",
+    "versao": "10.0.26200",
+    "arquitetura": "AMD64",
+    "plataforma": "Windows-11-10.0.26200-SP0"
+  },
+  "cpu": {
+    "modelo": "11th Gen Intel(R) Core(TM) i5-11300H @ 3.10GHz",
+    "nucleos_fisicos": 4,
+    "nucleos_logicos": 8
+  },
+  "ram_total_gb": 7.79,
+  "ferramentas": {
+    "python": "3.13.5",
+    "psutil_instalado": true,
+    "docker": "Docker version 29.10.1, build c48360f",
+    "docker_compose": "Docker Compose version v5.8.1",
+    "k6_modo": "docker",
+    "k6": "docker (grafana/k6:1.0.0)"
+  },
+  "imagens_fixadas": {
+    "php_vulneravel": "php:8.4.26-fpm",
+    "php_corrigido": "php:8.4.27-fpm",
+    "nginx": "nginx:1.27.5-alpine",
+    "mariadb": "mariadb:11.4.13",
+    "wordpress": "wordpress:6.9.4-fpm",
+    "k6_docker": "grafana/k6:1.0.0"
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "config": {
+    "base_url": "http://host.docker.internal:8081",
+    "vus": 10,
+    "warmup_sec": 30,
+    "medicao_sec": 60,
+    "sleep_ms": 50,
+    "tamanho_upload_bytes": 10240
+  },
+  "medicao": {
+    "geral": {
+      "requisicoes": 1659,
+      "rps": 27.65,
+      "p50_ms": 363.212,
+      "p95_ms": 681.415,
+      "p99_ms": 852.477,
+      "media_ms": 349.184,
+      "taxa_erro": 0,
+      "taxa_erro_pct": 0
+    },
+    "endpoints": {
+      "home": {
+        "requisicoes": 553,
+        "rps": 9.2167,
+        "p50_ms": 548.234,
+        "p95_ms": 773.214,
+        "p99_ms": 944.86,
+        "media_ms": 528.183,
+        "taxa_erro": 0,
+        "taxa_erro_pct": 0
+      },
+      "rest_posts": {
+        "requisicoes": 553,
+        "rps": 9.2167,
+        "p50_ms": 397.522,
+        "p95_ms": 597.171,
+        "p99_ms": 682.169,
+        "media_ms": 405.719,
+        "taxa_erro": 0,
+        "taxa_erro_pct": 0
+      },
+      "sessao_upload": {
+        "requisicoes": 553,
+        "rps": 9.2167,
+        "p50_ms": 98.635,
+        "p95_ms": 193.053,
+        "p99_ms": 203.704,
+        "media_ms": 113.649,
+        "taxa_erro": 0,
+        "taxa_erro_pct": 0
+      }
+    }
+  },
+  "metricas_brutas_k6": {
+    "medicao_reqs_rest_posts": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 553,
+        "rate": 6.070212885562034
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 20,
+        "min": 20,
+        "max": 20
+      }
+    },
+    "medicao_erro_rest_posts": {
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 553
+      },
+      "type": "rate"
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 348.41652,
+        "p(50)": 348.41652,
+        "p(90)": 640.289253,
+        "p(95)": 687.885879,
+        "p(99)": 852.6175645999999,
+        "max": 1658.006163,
+        "avg": 342.6687635560808,
+        "min": 9.811732
+      }
+    },
+    "medicao_duracao_rest_posts": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 405.71913116998206,
+        "min": 144.092473,
+        "med": 397.522339,
+        "p(50)": 397.522339,
+        "p(90)": 577.0051808000001,
+        "p(95)": 597.170581,
+        "p(99)": 682.16869248,
+        "max": 702.936843
+      }
+    },
+    "http_req_receiving": {
+      "contains": "time",
+      "values": {
+        "p(95)": 79.902738,
+        "p(99)": 89.37421739999999,
+        "max": 183.551754,
+        "avg": 11.841967414403776,
+        "min": 0.025229,
+        "med": 3.519418,
+        "p(50)": 3.519418,
+        "p(90)": 23.50119
+      },
+      "type": "trend"
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 87545998,
+        "rate": 960981.6367793636
+      }
+    },
+    "medicao_duracao_home": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 528.1833223381558,
+        "min": 181.636486,
+        "med": 548.233684,
+        "p(50)": 548.233684,
+        "p(90)": 750.0715385999999,
+        "p(95)": 773.2143732,
+        "p(99)": 944.8604578400002,
+        "max": 1031.489118
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 0,
+        "p(50)": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 15.332522,
+        "avg": 0.073827564738292,
+        "min": 0
+      }
+    },
+    "medicao_erro_geral": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 1659
+      }
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 0,
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "p(50)": 0,
+        "p(90)": 0
+      }
+    },
+    "medicao_reqs_home": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 553,
+        "rate": 6.070212885562034
+      }
+    },
+    "medicao_duracao_sessao_upload": {
+      "contains": "time",
+      "values": {
+        "med": 98.634563,
+        "p(50)": 98.634563,
+        "p(90)": 186.29255799999999,
+        "p(95)": 193.0530924,
+        "p(99)": 203.70373448000004,
+        "max": 211.288009,
+        "avg": 113.64875141772157,
+        "min": 9.811732
+      },
+      "type": "trend"
+    },
+    "iteration_duration": {
+      "contains": "time",
+      "values": {
+        "max": 2098.937116,
+        "avg": 1082.346299471074,
+        "min": 515.363445,
+        "med": 1089.475131,
+        "p(50)": 1089.475131,
+        "p(90)": 1408.6068464,
+        "p(95)": 1503.7869088,
+        "p(99)": 1696.64129164
+      },
+      "type": "trend"
+    },
+    "http_reqs": {
+      "contains": "default",
+      "values": {
+        "count": 2541,
+        "rate": 27.89224401846859
+      },
+      "type": "counter"
+    },
+    "medicao_reqs_geral": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1659,
+        "rate": 18.210638656686104
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 5,
+        "min": 5,
+        "max": 14
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 2541
+      }
+    },
+    "medicao_erro_sessao_upload": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 553
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 342.6687635560808,
+        "min": 9.811732,
+        "med": 348.41652,
+        "p(50)": 348.41652,
+        "p(90)": 640.289253,
+        "p(95)": 687.885879,
+        "p(99)": 852.6175645999999,
+        "max": 1658.006163
+      }
+    },
+    "medicao_erro_home": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 553
+      }
+    },
+    "medicao_reqs_sessao_upload": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 553,
+        "rate": 6.070212885562034
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 9409058,
+        "rate": 103282.07072802991
+      }
+    },
+    "http_req_sending": {
+      "contains": "time",
+      "values": {
+        "p(50)": 0.042921,
+        "p(90)": 0.295194,
+        "p(95)": 0.52046,
+        "p(99)": 2.7181911999999904,
+        "max": 6.966903,
+        "avg": 0.1704564073199522,
+        "min": 0.006869,
+        "med": 0.042921
+      },
+      "type": "trend"
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 596.281929,
+        "p(95)": 664.539931,
+        "p(99)": 773.5804053999994,
+        "max": 1643.22743,
+        "avg": 330.6563397343569,
+        "min": 9.552013,
+        "med": 312.485196,
+        "p(50)": 312.485196
+      }
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 5082,
+        "fails": 0
+      }
+    },
+    "medicao_duracao_geral": {
+      "values": {
+        "avg": 349.18373497528603,
+        "min": 9.811732,
+        "med": 363.212259,
+        "p(50)": 363.212259,
+        "p(90)": 646.3746156,
+        "p(95)": 681.4154611,
+        "p(99)": 852.47733452,
+        "max": 1031.489118
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 0.008492,
+        "p(50)": 0.008492,
+        "p(90)": 0.013362,
+        "p(95)": 0.015364,
+        "p(99)": 0.18516559999999938,
+        "max": 15.425768,
+        "avg": 0.0894422499016135,
+        "min": 0.002617
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 847,
+        "rate": 9.297414672822862
+      }
+    }
+  }
+}
